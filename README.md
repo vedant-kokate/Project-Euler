@@ -51,7 +51,7 @@ Solutions are grouped by hundreds: `001-100/`, `101-200/` and so on, up to `801-
 | Path | What it is |
 | --- | --- |
 | `101-200/152.py` | The solution to problem 152. Most solutions print the answer and how long they took. |
-| `001-100/59/` | A problem whose solution needs an input file has its own folder: 59, 67, 79, 81, 82, 89, 99 and 345. Problems 1, 2, 3 and 6 also have a JavaScript version. `201-300/208/` has a photo of the working on paper. |
+| `001-100/59/` | A problem whose solution needs an input file has its own folder: 59, 67, 79, 81, 82, 89, 99 and 345. Problems 1, 2, 3 and 6 also have a JavaScript version. `101-200/176/`, `201-300/208/` and `301-400/313/` have photos of the working on paper. |
 | `euler.py` | Shared helpers: integer square root, a Sieve of Eratosthenes, primality tests, `next_permutation`, and Pythagorean triple generation. The first few are adapted from [Nayuki's `eulerlib`](https://github.com/nayuki/Project-Euler-solutions). |
 | `501-600/518.ipynb` | Notebook I used to explore problem 518 |
 
