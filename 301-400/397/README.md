@@ -1,86 +1,73 @@
 # 397 · Triangle on Parabola
 
-My notes on [problem 397](https://projecteuler.net/problem=397), including the parts I got wrong. The solution is [397.py](397.py).
+How I got to the solution of [problem 397](https://projecteuler.net/problem=397). The code is in [397.py](397.py).
 
-Three points A, B, C sit on the parabola y = x²/k, at whole-number x values a < b < c between −X and X. F(K, X) counts the triangles with at least one 45° angle, over every k from 1 to K. The goal is F(10⁶, 10⁹).
+Take the parabola y = x²/k and pick three points A, B and C on it, with whole-number x values a < b < c between −X and X. How many of these triangles have at least one 45° angle, over every k from 1 to K? The real question has K = 10⁶ and X = 10⁹, so trying every triangle is out.
 
-## Starting in Desmos
+## Pages of algebra
 
-I drew the parabola with three sliders for a, b and c. It helped me see the shape, but moving points around doesn't count anything. Trying every triangle was never going to work with X = 10⁹.
+I started by playing with the parabola in Desmos, and soon realized this one is mostly algebra. I filled pages with it, and a lot of it was wrong, often for reasons as silly as a flipped sign. What follows is the cleaned-up version, not those pages.
 
-The first useful thing was the slope of a side. The slope of AB is (b² − a²) / k(b − a), which is just **(a + b)/k**. So I named the sums:
+The first nice thing is that the slope of a side is very simple. For AB it's (a + b)/k, and for AC it's (a + c)/k. I called the two sums p and q:
 
-- p = a + b (side AB)
-- q = a + c (side AC)
-- r = b + c (side BC)
+p = a + b, q = a + c
 
-## 45° at A
+Putting those slopes into the tan formula, with 45° at A, gives
 
-Putting the slopes p/k and q/k into the tan formula, with tan 45° = 1:
+k² − (q − p)k + pq = 0
 
-k² + pq = k(q − p)
+That looks like a quadratic in k, so down the rabbit hole I went. It's the wrong way round, though. I'm going through every k anyway, so k is the one thing I already know. What I need is p and q.
 
-**Mistake 1: a flipped sign.** I first wrote (b − c) where it should be (c − b).
-
-**Mistake 2: treating it as a quadratic in k.** That leads nowhere. It works better with k fixed and p, q as the unknowns, because then it factors:
+So I kept trying other things with the same equation, and it turned out that it factors:
 
 **(k − p)(k + q) = 2k²**
 
-**Mistake 3: another sign.** I used p − k as the factor instead of k − p.
+This didn't solve the problem, but it made it feel solvable. For each k, I need two numbers d and e that multiply to 2k². Each pair gives p = k − d and q = e − k. I wasn't sure yet how to get from p and q to a, b and c, but there had to be something there.
 
-So every solution comes from a pair d × e = 2k², with p = k − d and q = e − k.
+## A million values of k
 
-## Getting the divisors fast
+First I had to find d and e quickly. For k = 10⁶, 2k² is 2 × 10¹², and checking every number up to that, for a million different k, would take forever.
 
-My first version tried every number up to 2k². For k = 10⁶ that is 2 × 10¹² steps, for one k.
+This is where I remembered a trick I had seen before: don't search for the divisors, build them from the prime factors. And there's no need to factor 2k² itself, only the much smaller k.
 
-**Mistake 4: losing half the pairs.** I stopped the loop once the second factor was smaller than the first. But (1, 2) and (2, 1) give different p and q, so both are needed.
+One sieve up to 10⁶ stores the smallest prime factor of every number. To factor k, look up its smallest prime, divide, and repeat. For 84 that goes 2, 2, 3, 7. Squaring k doubles every exponent, and the extra 2 adds one more:
 
-What worked was factoring k instead of 2k²:
+84 = 2² × 3 × 7, so 2 × 84² = 2⁵ × 3² × 7²
 
-1. Build a table of the smallest prime factor of every number up to 10⁶.
-2. Read off the prime factors of k from the table.
-3. Double the exponents for k², and add one more 2.
-4. Combine the primes to build every divisor.
+Every way of choosing the exponents gives one divisor d, and e is 2k²/d. Over all k up to 10⁶ there are about 10⁸ pairs. That's a lot, but it can be done.
 
-I was worried there would be too many divisors. There are only about 100 per k on average, or 101,394,686 pairs in total.
+## I don't need a, b and c
 
-## Counting triangles without listing them
+Next I tried to work out the actual a, b and c for each p and q. But p and q don't fix the triangle. Pick any a, and the other two follow:
 
-p and q don't fix the triangle, because a is still free: b = p − a and c = q − a. Each allowed a is one triangle, so I only need the range of a.
+b = p − a, c = q − a
 
-- **Highest a:** a < b means a < p/2, so high = ⌊(p − 1)/2⌋.
-- **Lowest a:** c ≤ X means a ≥ q − X, so low = max(−X, q − X).
+So I don't need to find the triangles at all. I only need the lowest and the highest a, and every whole number between them is one triangle.
 
-This confused me for a while, because I expected c to give the highest a. But when a goes up, b and c go **down**. So a goes up until it meets b, and goes down until c hits X.
+This took some struggling, because b and c move the opposite way to a:
 
-For K = 1, X = 10 this gave 19, and the answer should be 41. It wasn't wrong, it was only the triangles with 45° at A.
+- As a goes up, b comes down, and a has to stop before they meet. So the highest a is the largest whole number below p/2.
+- As a goes down, c goes up until it hits X. So the lowest a is q − X, or −X if that's larger.
 
-## 45° at C and B
+## Too few, then too many
 
-**C** is the mirror image of A, so I count A twice.
+I thought I had the answer. The problem says F(1, 10) = 41, and I got **19**.
 
-**B** is the same idea with tan = −1, because the angle between the two slopes is 135° when the angle inside the triangle is 45°. The same d and e now give p = −k − d and r = k + e. Here b is the free one:
+I had only counted the triangles with 45° at A. C turned out to be free: flip the parabola left to right and C becomes A, so it's the same count again. B needed its own maths. The steps are the same, but one sign changes, because the slopes of AB and BC are 135° apart when the angle inside the triangle is 45°. With r = b + c, that gives
 
-- low = max(⌊p/2⌋ + 1, r − X)
-- high = min(⌊(r − 1)/2⌋, p + X)
+p = −k − d, r = k + e
 
-## 42, not 41
+and this time I count the range of b instead of a.
 
-Now I got 19 + 19 + 4 = **42**, one too many.
+Now I got 19 + 19 + 4 = **42**. One too many.
 
-The extra one is the triangle (−1, 0, 1). It has 45° at both A and C, so it was counted twice. Any triangle with two 45° angles has a 90° angle as well, so those are the ones to subtract.
+I was overcounting. With k = 1, the triangle a = −1, b = 0, c = 1 has 45° at A and also at C, so it had been counted twice. Any triangle with two 45° angles has 90° as the third, so those are the ones to take back out.
 
-For 90° the two slopes multiply to −1:
+That meant one more round of maths. Two sides are at 90° when their slopes multiply to −1:
 
-- **90° at B:** p × r = −k²
-- **90° at C:** q × r = −k²
+- 90° at B: p × r = −k²
+- 90° at C: q × r = −k²
 
-I already have p and q, so this gives r, and then only one a is possible: a = (p + q − r)/2. If r and a are whole numbers and a is between low and high, it was counted twice. I subtract 1 for 90° at B, and 2 for 90° at C, because its mirror image (90° at A) needs removing too.
+I already have p and q, so either one gives me r. With all three sums known there's only one possible a, which is (p + q − r)/2. If r and a are whole numbers and a is inside the range from before, that triangle was counted twice. I subtract 1 for 90° at B. For 90° at C I subtract 2, because its mirror image has 90° at A and was counted twice as well.
 
-## Checking
-
-| K | X | Result | Expected |
-| --- | --- | --- | --- |
-| 1 | 10 | 41 | 41 |
-| 10 | 100 | 12492 | 12492 |
+That gave **41**. F(10, 100) came out as 12492, which also matches the problem. The full run takes about 3 minutes.
